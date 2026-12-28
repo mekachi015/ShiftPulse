@@ -29,3 +29,10 @@ export enum ViewRole {
   Staff = 'STAFF',
   Manager = 'MANAGER',
 }
+
+export enum StaffRole {
+  Proactive = 'Proactive',
+  Reactive = 'Reactive',
+  CctvSmartGuard = 'CCTV SmartGuard',
+  ShiftCommander = 'Shift Commander',
+}

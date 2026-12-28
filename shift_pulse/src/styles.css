@@ -1,3 +1,4 @@
+/* ===== Tokens (your values, unchanged except the font stacks) ===== */
 :root {
   --black: #09090b;
   --surface: #18181b;
@@ -9,10 +10,14 @@
   --zinc-300: #d4d4d8;
   --zinc-400: #a1a1aa;
   --zinc-500: #71717a;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-* {
+/* ===== Base reset: replaces what the browser (or Tailwind) used to provide ===== */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -25,8 +30,57 @@ body {
   color: var(--white);
 }
 
-button,
-input,
-select {
-  font: inherit;
+body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, p, dl, dd, figure, blockquote, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+
+/* ===== App shell: one column at every screen size ===== */
+.app-shell { min-height: 100vh; }
+
+/* the rail is its own sticky top bar + fixed bottom tab bar; the wrapper must not make a column */
+.side-rail { display: contents; }
+
+/* leave room so the fixed bottom tab bar never covers page content */
+.main-content {
+  min-width: 0;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+/* signed-in bar under the brand bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 60px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(9, 9, 11, 0.92);
+}
+
+.topbar__context {
+  display: none;
+  color: var(--zinc-400);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 700px) {
+  .topbar { height: 68px; padding: 0 40px; }
+  .topbar__context { display: block; }
 }

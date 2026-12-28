@@ -1,27 +1,28 @@
+<!-- The nav is a sibling of .rail on purpose: nothing in .rail's CSS can trap its position: fixed -->
 <div class="rail">
   <a class="brand" routerLink="/" aria-label="ShiftPulse overview">
     <span class="brand__mark">SP</span>
     <span>ShiftPulse</span>
   </a>
-
-  <nav aria-label="Primary navigation">
-    <a routerLink="/" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">
-      <span class="nav__icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-      </span>
-      <span>Overview</span>
-    </a>
-    <a routerLink="/recognition" routerLinkActive="active" ariaCurrentWhenActive="page">
-      <span class="nav__icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg>
-      </span>
-      <span>Recognition</span>
-    </a>
-    <a routerLink="/floor-voice" routerLinkActive="active" ariaCurrentWhenActive="page">
-      <span class="nav__icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5z"/></svg>
-      </span>
-      <span>Floor Voice</span>
-    </a>
-  </nav>
 </div>
+
+<nav aria-label="Primary navigation">
+  <a routerLink="/" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">
+    <span class="nav__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    </span>
+    <span>Overview</span>
+  </a>
+  <a routerLink="/recognition" routerLinkActive="active" ariaCurrentWhenActive="page">
+    <span class="nav__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg>
+    </span>
+    <span>Recognition</span>
+  </a>
+  <a routerLink="/floor-voice" routerLinkActive="active" ariaCurrentWhenActive="page">
+    <span class="nav__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5z"/></svg>
+    </span>
+    <span>Floor Voice</span>
+  </a>
+</nav>
