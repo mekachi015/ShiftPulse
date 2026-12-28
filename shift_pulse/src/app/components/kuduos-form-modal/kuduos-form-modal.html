@@ -1,1 +1,38 @@
-<p>kuduos-form-modal works!</p>
+<div class="backdrop" role="presentation" (mousedown)="modals.close()">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="kudos-title" (mousedown)="$event.stopPropagation()">
+    <header>
+      <div>
+        <p class="eyebrow">Recognition</p>
+        <h2 id="kudos-title">Give kudos</h2>
+      </div>
+      <button type="button" class="close" aria-label="Close" (click)="modals.close()">×</button>
+    </header>
+    <form (ngSubmit)="submit()">
+      <label>
+        Recipient
+        <input [(ngModel)]="draft.recipient" name="recipient" required placeholder="Name or badge" />
+      </label>
+      <label>
+        Recipient role
+        <select [(ngModel)]="draft.recipientRole" name="recipientRole">
+          @for (role of roles; track role) { <option [value]="role">{{ role }}</option> }
+        </select>
+      </label>
+      <label>
+        Assistance category
+        <select [(ngModel)]="draft.category" name="category">
+          @for (category of categories; track category) { <option [value]="category">{{ category }}</option> }
+        </select>
+      </label>
+      <label>
+        Rating
+        <input [(ngModel)]="draft.rating" name="rating" type="number" min="1" max="5" />
+      </label>
+      <label>
+        Message
+        <textarea [(ngModel)]="draft.message" name="message" required rows="4" placeholder="Describe the assist"></textarea>
+      </label>
+      <button type="submit" class="submit">Give kudos</button>
+    </form>
+  </section>
+</div>

@@ -1,1 +1,6 @@
-<p>toast works!</p>
+@if (toast.message(); as message) {
+  <div class="toast" role="status" aria-live="polite">
+    <span class="toast__mark" aria-hidden="true">✓</span>
+    <span>{{ message }}</span>
+  </div>
+}

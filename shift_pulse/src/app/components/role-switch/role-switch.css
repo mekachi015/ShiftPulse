@@ -1,0 +1,23 @@
+.role-switch {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 3px;
+}
+
+.role-switch button {
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--zinc-400);
+  padding: 7px 10px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.role-switch button.active {
+  background: var(--yellow);
+  color: var(--black);
+}

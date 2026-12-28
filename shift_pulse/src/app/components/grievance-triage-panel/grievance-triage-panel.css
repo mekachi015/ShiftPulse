@@ -1,0 +1,10 @@
+:host {
+  display: block;
+}
+
+.section-panel {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  padding: 16px;
+}

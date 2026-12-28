@@ -1,1 +1,8 @@
-<p>role-switch works!</p>
+<div class="role-switch" role="group" aria-label="Switch role">
+  <button type="button"
+          [class.active]="session.viewRole() === ViewRole.Staff"
+          (click)="session.switchTo(ViewRole.Staff)">Staff</button>
+  <button type="button"
+          [class.active]="session.viewRole() === ViewRole.Manager"
+          (click)="session.switchTo(ViewRole.Manager)">Manager</button>
+</div>

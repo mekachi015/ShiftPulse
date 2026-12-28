@@ -1,1 +1,32 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --black: #09090b;
+  --surface: #18181b;
+  --border: #27272a;
+  --white: #fafafa;
+  --yellow: #facc15;
+  --yellow-hover: #fde047;
+  --zinc-200: #e4e4e7;
+  --zinc-300: #d4d4d8;
+  --zinc-400: #a1a1aa;
+  --zinc-500: #71717a;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--black);
+  color: var(--white);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}

@@ -1,1 +1,23 @@
-<p>recognition works!</p>
+<div class="page">
+  <header class="page__header">
+    <div>
+      <h1 class="page__title">Recognition</h1>
+      <p class="page__subtitle">Who backed up whom on the floor, across Dispatch, CCTV and Control.</p>
+    </div>
+    <button type="button" (click)="modals.open('kudos')" class="btn btn--yellow">Give kudos</button>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filter by role">
+    @for (f of filters; track f.value) {
+      <button type="button" [class]="chip(kudos.roleFilter() === f.value)" [attr.aria-pressed]="kudos.roleFilter() === f.value" (click)="kudos.roleFilter.set(f.value)">{{ f.label }}</button>
+    }
+  </div>
+
+  <div class="feed">
+    @for (item of kudos.feed(); track item.id) {
+      <sp-kudos-card [kudos]="item" />
+    } @empty {
+      <p class="feed__empty">No kudos for this role yet. Give the first one.</p>
+    }
+  </div>
+</div>
