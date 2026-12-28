@@ -15,7 +15,7 @@ public class IssueService {
     //create an issue
     public Issue createIssue(Issue issue){
         try{
-            return issueRepository.save(issue)
+            return issueRepository.save(issue);
         } catch (Exception e) {
             throw new RuntimeException("Error raising issue "  + e.getMessage());
         }
