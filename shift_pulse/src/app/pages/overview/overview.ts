@@ -13,7 +13,7 @@ import { RouterLink } from '@angular/router';
   styleUrl: './overview.css',
 })
 export class Overview {
-   protected readonly session = inject(SessionService);
+  protected readonly session = inject(SessionService);
   protected readonly kudos = inject(KudosService);
   protected readonly grievances = inject(GrievanceService);
   protected readonly modals = inject(ModalService);
@@ -21,4 +21,10 @@ export class Overview {
   protected readonly statuses = STATUS_OPTIONS;
   protected readonly recent = computed(() => this.kudos.feed().slice(0, 3));
 
+  protected get greeting(): string {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good Morning';
+    if (hour < 18) return 'Good Afternoon';
+    return 'Good Evening';
+  }
 }

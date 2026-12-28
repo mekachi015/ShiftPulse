@@ -2,7 +2,13 @@ export enum DeskRole {
   Controller = 'Controller',
   Dispatcher = 'Dispatcher',
   CctvMonitor = 'CCTV Monitor',
+
+  Proactive = 'Proactive',
+  Reactive = 'Reactive',
+  CctvSmartGuard = 'CCTV SmartGuard',
+  ShiftCommander = 'Shift Commander',
 }
+
 
 export enum AssistCategory {
   IncidentBackup = 'Incident Backup',

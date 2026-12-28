@@ -79,6 +79,58 @@ textarea {
   resize: vertical;
 }
 
+.rating {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.rating legend {
+  margin-bottom: 6px;
+  color: var(--zinc-300);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.rating__stars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rating__star {
+  border: 0;
+  background: transparent;
+  color: var(--zinc-500);
+  padding: 2px;
+  cursor: pointer;
+  font-size: 1.8rem;
+  line-height: 1;
+  transition: color 0.15s, transform 0.15s;
+}
+
+.rating__star--selected,
+.rating__star:hover {
+  color: var(--yellow);
+}
+
+.rating__star:hover {
+  transform: scale(1.12);
+}
+
+.rating__star:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.rating__value {
+  margin-left: 8px;
+  color: var(--zinc-400);
+  font-size: 0.78rem;
+}
+
 .submit {
   border: 0;
   border-radius: 10px;
@@ -87,4 +139,10 @@ textarea {
   padding: 11px 14px;
   cursor: pointer;
   font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rating__star {
+    transition: none;
+  }
 }

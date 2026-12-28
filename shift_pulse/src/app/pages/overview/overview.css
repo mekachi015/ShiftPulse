@@ -31,6 +31,7 @@
 .page__actions {
   display: flex;
   gap: 10px;
+  justify-content: space-between;
 }
 
 .btn {
@@ -223,5 +224,10 @@
   .featured__progress {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .page__actions {
+    width: 100%;
+    justify-content: space-between;
   }
 }

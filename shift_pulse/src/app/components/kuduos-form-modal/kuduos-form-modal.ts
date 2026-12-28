@@ -16,10 +16,11 @@ export class KuduosFormModal {
   protected readonly kudos = inject(KudosService);
   protected readonly roles = Object.values(DeskRole);
   protected readonly categories = Object.values(AssistCategory);
+  protected readonly ratings = [1, 2, 3, 4, 5];
 
   protected draft: KudosDraft = {
     recipient: '',
-    recipientRole: DeskRole.Controller,
+    recipientRole: DeskRole.Proactive,
     category: AssistCategory.IncidentBackup,
     rating: 5,
     message: '',
@@ -29,5 +30,9 @@ export class KuduosFormModal {
     if (!this.draft.recipient.trim() || !this.draft.message.trim()) return;
     this.kudos.give({ ...this.draft, recipient: this.draft.recipient.trim(), message: this.draft.message.trim() });
     this.modals.close();
+  }
+
+  protected setRating(rating: number): void {
+    this.draft = { ...this.draft, rating };
   }
 }

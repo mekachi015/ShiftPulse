@@ -24,10 +24,20 @@
           @for (category of categories; track category) { <option [value]="category">{{ category }}</option> }
         </select>
       </label>
-      <label>
-        Rating
-        <input [(ngModel)]="draft.rating" name="rating" type="number" min="1" max="5" />
-      </label>
+      <fieldset class="rating">
+        <legend>Rating</legend>
+        <div class="rating__stars" role="group" aria-label="Choose a rating from one to five stars">
+          @for (star of ratings; track star) {
+            <button type="button"
+                    class="rating__star"
+                    [class.rating__star--selected]="draft.rating >= star"
+                    [attr.aria-label]="star + (star === 1 ? ' star' : ' stars')"
+                    [attr.aria-pressed]="draft.rating === star"
+                    (click)="setRating(star)">★</button>
+          }
+          <span class="rating__value" aria-live="polite">{{ draft.rating }} / 5</span>
+        </div>
+      </fieldset>
       <label>
         Message
         <textarea [(ngModel)]="draft.message" name="message" required rows="4" placeholder="Describe the assist"></textarea>
