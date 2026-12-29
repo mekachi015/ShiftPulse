@@ -46,6 +46,8 @@ public class IssueService {
         try {
             if(!issueRepository.existsById(id)){
                 throw new RuntimeException("Issue with id " + id + " does not exist");
+            } else {
+                issueRepository.deleteById(id);
             }
         } catch (Exception e) {
             throw new RuntimeException("Error deleting issue with id" + id + " "+ e.getMessage());

@@ -1,17 +1,23 @@
 package com.backend.shift_pulse_backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "issues")
+@Getter
+@Setter
 public class Issue {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
+    @JsonAlias()
     @Column(nullable = false)
     private String category; // Equipment, cctv
 

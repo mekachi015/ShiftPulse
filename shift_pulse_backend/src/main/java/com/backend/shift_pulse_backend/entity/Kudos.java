@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @Table(name = "kudos")
 public class Kudos {
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
     @Column(nullable = false)
