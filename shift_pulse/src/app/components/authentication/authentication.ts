@@ -1,0 +1,117 @@
+import { Component, inject, output, signal } from '@angular/core';
+import { AuthService } from '../../services/authentication-service/auth-service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+
+type Step = 'login' | 'first' | 'activate';
+
+@Component({
+  selector: 'app-authentication',
+  imports: [FormsModule],
+  templateUrl: './authentication.html',
+  styleUrl: './authentication.css',
+})
+export class Authentication {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  readonly loggedIn = output<void>();
+  readonly closed = output<void>();
+
+  protected readonly step = signal<Step>('login');
+  protected readonly busy = signal(false);
+  protected readonly error = signal('');
+  protected readonly notice = signal('');
+  protected titles: Record<Step, string> = {
+    login: 'Login in',
+    first: 'First-time login',
+    activate: 'Create your logins',
+  };
+
+  protected credentials = { email: '', password: '' };
+  protected identity = { name: '', surname: '', employeeNumber: '' };
+  protected account = { email: '', password: '', confirm: '' };
+  private setUpToken = '';
+
+  protected go(step: Step): void {
+    this.error.set('');
+    this.notice.set('');
+    this.step.set(step);
+  }
+
+  protected closeForm(): void {
+    this.closed.emit();
+    void this.router.navigateByUrl('/');
+  }
+
+  protected login(): void {
+    const email = this.credentials.email.trim();
+    const { password } = this.credentials;
+    if (!email || !password) {
+      return this.error.set('Enter your username and password.');
+    }
+
+    this.start();
+    this.auth.login({ email, password }).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.loggedIn.emit();
+      },
+      error: (e) => this.fail(e, 'Wrong username or password.'),
+    });
+  }
+
+  protected verify(): void {
+    const details = {
+      name: this.identity.name.trim(),
+      surname: this.identity.surname.trim(),
+      employeeNumber: this.identity.employeeNumber.trim(),
+    };
+    if (!details.name || !details.surname || !details.employeeNumber) {
+      return this.error.set('Fill in all three fields.');
+    }
+
+    this.start();
+    this.auth.firstLogin(details).subscribe({
+      next: ({ setupToken }) => {
+        this.setUpToken = setupToken;
+        this.busy.set(false);
+        this.go('activate');
+      },
+      error: (e) => this.fail(e, 'Those details don’t match, or the account is already set up.'),
+    });
+  }
+
+  protected activate(): void {
+    const email = this.account.email.trim();
+    const { password, confirm } = this.account;
+    if (!email.includes('@')) return this.error.set('Enter a valid email address.');
+    if (password.length < 8) return this.error.set('Use at least 8 characters for your password.');
+    if (password !== confirm) return this.error.set('The passwords don’t match.');
+
+    this.start();
+    this.auth.activate({ setupToken: this.setUpToken, email, password }).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.credentials = { email, password: '' };
+        this.account = { email: '', password: '', confirm: '' };
+        this.go('login');
+        this.notice.set('Account created. Log in with your new password.');
+      },
+      error: (e) => this.fail(e, 'Your setup time ran out. Start the first-time login again.'),
+    });
+  }
+
+  private start(): void {
+    this.error.set('');
+    this.notice.set('');
+    this.busy.set(true);
+  }
+
+  private fail(e: HttpErrorResponse, unauthorised: string): void {
+    this.busy.set(false);
+    if (e.status === 401) this.error.set(unauthorised);
+    else if (e.status === 409) this.error.set('That email is already in use.');
+    else this.error.set('Something went wrong. Check your connection and try again.');
+  }
+}
