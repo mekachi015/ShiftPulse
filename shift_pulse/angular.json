@@ -3,7 +3,7 @@
   "version": 1,
   "cli": {
     "packageManager": "npm",
-    "analytics": "d8dfec30-aa3e-46af-81d7-2e3f05e4bec9"
+    "analytics": "283342f2-aee9-4853-946e-17794322bf08"
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -31,10 +31,8 @@
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
-              "allowedHosts": [
-                "localhost",
-                "192.168.1.7"
-              ]
+              "allowedHosts": ["localhost",
+                "192.168.1.7"]
             },
             "ssr": {
               "entry": "src/server.ts"
@@ -66,13 +64,6 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
-          "options": {
-            "host": "0.0.0.0",
-            "allowedHosts": [
-              "localhost",
-              "192.168.1.7"
-            ]
-          },
           "configurations": {
             "production": {
               "buildTarget": "shift_pulse:build:production"
