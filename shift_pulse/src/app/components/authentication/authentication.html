@@ -1,0 +1,114 @@
+<div class="backdrop">
+  <section class="modal" aria-labelledby="login-title">
+    <header>
+      <div>
+        <p class="eyebrow">Shift Pulse</p>
+        <h2 id="login-title">{{ titles[step()] }}</h2>
+      </div>
+      <button type="button" class="close" aria-label="Close" (click)="closeForm()">×</button>
+    </header>
+
+    @if (notice()) {
+      <p class="notice" role="status">{{ notice() }}</p>
+    }
+
+    @switch (step()) {
+      @case ('login') {
+        <form (ngSubmit)="login()">
+          <label>
+            Username (email)
+            <input
+              type="email"
+              name="email"
+              autocomplete="username"
+              [(ngModel)]="credentials.email"
+            />
+          </label>
+          <label>
+            Password
+            <input
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              [(ngModel)]="credentials.password"
+            />
+          </label>
+          @if (error()) {
+            <p class="error" role="alert">{{ error() }}</p>
+          }
+          <button class="submit" type="submit" [disabled]="busy()">Log in</button>
+        </form>
+        <p class="switch">
+          Logging in for the first time?
+          <button type="button" class="link" (click)="go('first')">Click here</button>
+        </p>
+      }
+      @case ('first') {
+        <form (ngSubmit)="verify()">
+          <label>
+            Name
+            <input name="name" autocomplete="given-name" [(ngModel)]="identity.name" />
+          </label>
+          <label>
+            Surname
+            <input name="surname" autocomplete="family-name" [(ngModel)]="identity.surname" />
+          </label>
+          <label>
+            Employee number
+            <input
+              type="password"
+              name="employeeNumber"
+              autocomplete="off"
+              [(ngModel)]="identity.employeeNumber"
+            />
+          </label>
+          @if (error()) {
+            <p class="error" role="alert">{{ error() }}</p>
+          }
+          <button class="submit" type="submit" [disabled]="busy()">Continue</button>
+        </form>
+        <p class="switch">
+          <button type="button" class="link" (click)="go('login')">Back to log in</button>
+        </p>
+      }
+      @case ('activate') {
+        <form (ngSubmit)="activate()">
+          <label>
+            Username (email)
+            <input
+              type="email"
+              name="newEmail"
+              autocomplete="username"
+              [(ngModel)]="account.email"
+            />
+          </label>
+          <label>
+            New password
+            <input
+              type="password"
+              name="newPassword"
+              autocomplete="new-password"
+              [(ngModel)]="account.password"
+            />
+          </label>
+          <label>
+            Confirm password
+            <input
+              type="password"
+              name="confirm"
+              autocomplete="new-password"
+              [(ngModel)]="account.confirm"
+            />
+          </label>
+          @if (error()) {
+            <p class="error" role="alert">{{ error() }}</p>
+          }
+          <button class="submit" type="submit" [disabled]="busy()">Create login</button>
+        </form>
+        <p class="switch">
+          <button type="button" class="link" (click)="go('first')">Start again</button>
+        </p>
+      }
+    }
+  </section>
+</div>
