@@ -30,4 +30,7 @@ public class User {
     @Column(nullable = false)
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
+
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean activated;
 }

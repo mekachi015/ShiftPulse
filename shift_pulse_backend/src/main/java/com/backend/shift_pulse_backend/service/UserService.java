@@ -21,7 +21,10 @@ public class UserService {
     //create a new user
     public User createUser(User user){
         try{
-            user.setPassword(passwordEncoder.encode(user.getPassword()));
+//            user.setPassword(passwordEncoder.encode(user.getPassword()));
+            user.setEmail(null);
+            user.setPassword(null);
+            user.setActivated(false);
             return userRepository.save(user);
         } catch (Exception e){
             throw new RuntimeException("Error creating use" + e.getMessage());
