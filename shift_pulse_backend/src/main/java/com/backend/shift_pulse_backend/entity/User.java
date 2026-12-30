@@ -1,5 +1,6 @@
 package com.backend.shift_pulse_backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,12 +21,13 @@ public class User {
     @Column(nullable = false)
     private String surname;
 
-    @Column(name = "employee_number", nullable = false, unique = true)
-    private String emplpyeeNumber;
+    @Column(name = "employee_Number", nullable = false, unique = true)
+    private String employeeNumber;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String email;
 
     @Column(nullable = false)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 }

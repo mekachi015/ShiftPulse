@@ -3,18 +3,25 @@ package com.backend.shift_pulse_backend.service;
 import com.backend.shift_pulse_backend.entity.User;
 import com.backend.shift_pulse_backend.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.security.Security;
 import java.util.List;
 
 @Service
+
 public class UserService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     //create a new user
     public User createUser(User user){
         try{
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
             return userRepository.save(user);
         } catch (Exception e){
             throw new RuntimeException("Error creating use" + e.getMessage());
@@ -47,7 +54,7 @@ public class UserService {
 
             existingUser.setName(updateUser.getName());
             existingUser.setSurname(updateUser.getSurname());
-            existingUser.setEmplpyeeNumber(updateUser.getEmplpyeeNumber());
+            existingUser.setEmployeeNumber(updateUser.getEmployeeNumber());
             existingUser.setEmail(updateUser.getEmail());
 
             return userRepository.save(existingUser);
