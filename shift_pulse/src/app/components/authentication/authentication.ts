@@ -3,6 +3,8 @@ import { AuthService } from '../../services/authentication-service/auth-service'
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import {AlertService} from "../../services/alert-service/alert-service";
+
 
 type Step = 'login' | 'first' | 'activate';
 
@@ -13,6 +15,7 @@ type Step = 'login' | 'first' | 'activate';
   styleUrl: './authentication.css',
 })
 export class Authentication {
+  private readonly alerts = inject(AlertService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   readonly loggedIn = output<void>();
@@ -56,6 +59,7 @@ export class Authentication {
       next: () => {
         this.busy.set(false);
         this.loggedIn.emit();
+        this.alerts.success('You have successfully logged in.', 'Welcome!');
       },
       error: (e) => this.fail(e, 'Wrong username or password.'),
     });
@@ -96,7 +100,7 @@ export class Authentication {
         this.credentials = { email, password: '' };
         this.account = { email: '', password: '', confirm: '' };
         this.go('login');
-        this.notice.set('Account created. Log in with your new password.');
+        this.alerts.success("Login with new password and email", "Account created successfully");
       },
       error: (e) => this.fail(e, 'Your setup time ran out. Start the first-time login again.'),
     });
@@ -110,8 +114,8 @@ export class Authentication {
 
   private fail(e: HttpErrorResponse, unauthorised: string): void {
     this.busy.set(false);
-    if (e.status === 401) this.error.set(unauthorised);
-    else if (e.status === 409) this.error.set('That email is already in use.');
-    else this.error.set('Something went wrong. Check your connection and try again.');
+    if (e.status === 401) this.alerts.error(unauthorised);
+    else if (e.status === 409) this.alerts.error('That email is already in use.');
+    else this.alerts.error('Something went wrong. Check your connection and try again.');
   }
 }
