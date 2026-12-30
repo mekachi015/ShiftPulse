@@ -1,0 +1,32 @@
+:host {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 30;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 340px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--white);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  padding: 12px 14px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.toast__mark {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--black);
+}

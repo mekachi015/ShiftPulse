@@ -1,0 +1,48 @@
+<div class="backdrop" role="presentation" (mousedown)="modals.close()">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="kudos-title" (mousedown)="$event.stopPropagation()">
+    <header>
+      <div>
+        <p class="eyebrow">Recognition</p>
+        <h2 id="kudos-title">Give kudos</h2>
+      </div>
+      <button type="button" class="close" aria-label="Close" (click)="modals.close()">×</button>
+    </header>
+    <form (ngSubmit)="submit()">
+      <label>
+        Recipient
+        <input [(ngModel)]="draft.recipient" name="recipient" required placeholder="Name or badge" />
+      </label>
+      <label>
+        Recipient role
+        <select [(ngModel)]="draft.recipientRole" name="recipientRole">
+          @for (role of roles; track role) { <option [value]="role">{{ role }}</option> }
+        </select>
+      </label>
+      <label>
+        Assistance category
+        <select [(ngModel)]="draft.category" name="category">
+          @for (category of categories; track category) { <option [value]="category">{{ category }}</option> }
+        </select>
+      </label>
+      <fieldset class="rating">
+        <legend>Rating</legend>
+        <div class="rating__stars" role="group" aria-label="Choose a rating from one to five stars">
+          @for (star of ratings; track star) {
+            <button type="button"
+                    class="rating__star"
+                    [class.rating__star--selected]="draft.rating >= star"
+                    [attr.aria-label]="star + (star === 1 ? ' star' : ' stars')"
+                    [attr.aria-pressed]="draft.rating === star"
+                    (click)="setRating(star)">★</button>
+          }
+          <span class="rating__value" aria-live="polite">{{ draft.rating }} / 5</span>
+        </div>
+      </fieldset>
+      <label>
+        Message
+        <textarea [(ngModel)]="draft.message" name="message" required rows="4" placeholder="Describe the assist"></textarea>
+      </label>
+      <button type="submit" class="submit">Give kudos</button>
+    </form>
+  </section>
+</div>

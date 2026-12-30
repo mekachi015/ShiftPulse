@@ -1,0 +1,101 @@
+.card {
+  padding: 20px 0;
+}
+
+.card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.card h2 {
+  margin: 4px 0 0;
+  font-size: 1.125rem;
+}
+
+.card__category {
+  margin: 0;
+  color: var(--zinc-400);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.card__description,
+.card__meta,
+.response {
+  color: var(--zinc-400);
+  font-size: 0.875rem;
+}
+
+.card__description {
+  margin: 8px 0 0;
+}
+
+.card__meta {
+  margin: 12px 0 0;
+  color: var(--zinc-500);
+  font-size: 0.75rem;
+}
+
+.status {
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+}
+
+.card__actions {
+  display: flex;
+  margin-top: 16px;
+}
+
+.endorse,
+.post {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--white);
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.response {
+  margin-top: 16px;
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 12px;
+}
+
+.triage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.triage select,
+.triage input {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--black);
+  color: var(--white);
+  padding: 8px 12px;
+  font-size: 0.875rem;
+}
+
+.triage input {
+  min-width: 16rem;
+  flex: 1;
+}
+
+.post {
+  border: 0;
+  background: var(--yellow);
+  color: var(--black);
+  font-weight: 700;
+}

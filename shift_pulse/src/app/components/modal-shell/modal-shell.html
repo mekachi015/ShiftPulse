@@ -1,0 +1,5 @@
+<div class="backdrop" role="presentation" (mousedown)="modals.close()">
+  <section class="modal" role="dialog" aria-modal="true" (mousedown)="$event.stopPropagation()">
+    <ng-content />
+  </section>
+</div>

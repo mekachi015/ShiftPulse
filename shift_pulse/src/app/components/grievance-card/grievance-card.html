@@ -1,0 +1,35 @@
+<article class="card">
+  <div class="card__top">
+    <div>
+      <p class="card__category">{{ grievance.category }}</p>
+      <h2>{{ grievance.title }}</h2>
+      <p class="card__description">{{ grievance.description }}</p>
+    </div>
+    <span class="status">{{ grievance.status }}</span>
+  </div>
+  <p class="card__meta">Posted by {{ grievance.author }} · {{ grievance.postedAt }}</p>
+  <div class="card__actions">
+    <button type="button" class="endorse" (click)="endorse.emit()">
+      {{ grievance.endorsedByMe ? 'Endorsed' : 'Endorse' }} · {{ grievance.endorsements }}
+    </button>
+  </div>
+  @if (grievance.hasManagerResponse) {
+    <p class="response">{{ grievance.managerResponse }}</p>
+  }
+  @if (canTriage) {
+    <div class="triage">
+      <select
+              [value]="grievance.status"
+              (change)="changeStatus($any($event.target).value)">
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ status }}</option>
+        }
+      </select>
+      <input #response type="text"
+             placeholder="Post a manager response"
+             (keydown.enter)="submitResponse(response.value); response.value = ''" />
+      <button type="button" class="post"
+              (click)="submitResponse(response.value); response.value = ''">Post</button>
+    </div>
+  }
+</article>

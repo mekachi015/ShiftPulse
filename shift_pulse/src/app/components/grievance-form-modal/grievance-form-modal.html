@@ -1,0 +1,32 @@
+<div class="backdrop" role="presentation" (mousedown)="modals.close()">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="issue-title" (mousedown)="$event.stopPropagation()">
+    <header>
+      <div>
+        <p class="eyebrow">Floor voice</p>
+        <h2 id="issue-title">Raise an issue</h2>
+      </div>
+      <button type="button" class="close" aria-label="Close" (click)="modals.close()">×</button>
+    </header>
+    <form (ngSubmit)="submit()">
+      <label>
+        Category
+        <select [(ngModel)]="draft.category" name="category">
+          @for (category of categories; track category) { <option [value]="category">{{ category }}</option> }
+        </select>
+      </label>
+      <label>
+        Title
+        <input [(ngModel)]="draft.title" name="title" required placeholder="Brief summary" />
+      </label>
+      <label>
+        Description
+        <textarea [(ngModel)]="draft.description" name="description" required rows="5" placeholder="What is happening?"></textarea>
+      </label>
+      <label class="check">
+        <input [(ngModel)]="draft.isAnon" name="isAnon" type="checkbox" />
+        <span>Post anonymously</span>
+      </label>
+      <button type="submit" class="submit">Raise issue</button>
+    </form>
+  </section>
+</div>

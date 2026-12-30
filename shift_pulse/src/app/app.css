@@ -1,0 +1,102 @@
+/* The host is what sticks to the top of the page. (A sticky element only sticks inside its
+   parent, and the host is the tall one. A sticky .rail inside a 55px host would never stick.) */
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+/* ===== Same layout at every screen size: slim top bar (brand) + fixed bottom tab bar (nav) ===== */
+.rail {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  border-bottom: 1px solid var(--border);
+}
+
+/* Frosted background lives on a pseudo-element on purpose.
+   backdrop-filter on .rail itself would make .rail the containing block for the
+   position: fixed nav, trapping the tab bar inside the 55px top bar. */
+.rail::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(9, 9, 11, 0.92);
+  backdrop-filter: blur(10px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--white);
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.brand__mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--yellow);
+  color: var(--black);
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+
+nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+nav a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 60px;
+  color: var(--zinc-400);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* active marker along the top edge of the tab */
+nav a::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: 25%;
+  left: 25%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: transparent;
+}
+
+nav a.active { color: var(--yellow); }
+nav a.active::before { background: var(--yellow); }
+
+.nav__icon { display: grid; width: 24px; height: 24px; place-items: center; }
+.nav__icon svg { width: 24px; height: 24px; }
+
+.brand:focus-visible,
+nav a:focus-visible { outline: 2px solid var(--yellow); outline-offset: -2px; }

@@ -1,0 +1,33 @@
+<div class="page">
+  <header class="page__header">
+    <div>
+      <h1 class="page__title">Floor voice</h1>
+      <p class="page__subtitle">Endorse the problems you share. The most agreed-on issues rise to the top.</p>
+    </div>
+    <button type="button" (click)="modals.open('grievance')" class="btn btn--white">Raise an issue</button>
+  </header>
+
+  @if (session.canTriage()) {
+    <p class="notice">
+      <span><strong>Triage mode.</strong> Change a status or post a response on any issue.</span>
+      <span class="notice__sla">{{ slaLabel }}</span>
+    </p>
+  }
+
+  <div class="filters" role="group" aria-label="Filter by status">
+    @for (f of filters; track f.value) {
+      <button type="button" [class]="chip(grievances.statusFilter() === f.value)" [attr.aria-pressed]="grievances.statusFilter() === f.value" (click)="grievances.statusFilter.set(f.value)">{{ f.label }}</button>
+    }
+  </div>
+
+  <div class="feed">
+    @for (item of grievances.board(); track item.id) {
+      <sp-grievance-card [grievance]="item" [canTriage]="session.canTriage()"
+                         (endorse)="grievances.toggleEndorsement(item.id)"
+                         (statusChange)="onStatusChange(item.id, $event)"
+                         (respond)="grievances.respond(item.id, $event)" />
+    } @empty {
+      <p class="feed__empty">No issues with this status. Change the filter or raise a new one.</p>
+    }
+  </div>
+</div>

@@ -1,0 +1,31 @@
+:host {
+  display: contents;
+}
+
+shell {
+  min-height: 100vh;
+}
+.shell__main {
+  min-width: 0;
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: rgba(9, 9, 11, 0.78);
+  padding: 16px;
+}
+
+.modal {
+  width: min(520px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--black);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+}

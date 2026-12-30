@@ -1,0 +1,148 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: rgba(9, 9, 11, 0.78);
+  padding: 16px;
+}
+
+.modal {
+  width: min(520px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--black);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+  padding: 20px;
+}
+
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+header h2,
+.eyebrow {
+  margin: 0;
+}
+
+.eyebrow {
+  color: var(--yellow);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+header h2 {
+  margin-top: 3px;
+  font-size: 1.35rem;
+}
+
+.close {
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--white);
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+  font-size: 1.25rem;
+}
+
+form {
+  display: grid;
+  gap: 14px;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  color: var(--zinc-300);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--white);
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.rating {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.rating legend {
+  margin-bottom: 6px;
+  color: var(--zinc-300);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.rating__stars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rating__star {
+  border: 0;
+  background: transparent;
+  color: var(--zinc-500);
+  padding: 2px;
+  cursor: pointer;
+  font-size: 1.8rem;
+  line-height: 1;
+  transition: color 0.15s, transform 0.15s;
+}
+
+.rating__star--selected,
+.rating__star:hover {
+  color: var(--yellow);
+}
+
+.rating__star:hover {
+  transform: scale(1.12);
+}
+
+.rating__star:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.rating__value {
+  margin-left: 8px;
+  color: var(--zinc-400);
+  font-size: 0.78rem;
+}
+
+.submit {
+  border: 0;
+  border-radius: 10px;
+  background: var(--yellow);
+  color: var(--black);
+  padding: 11px 14px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rating__star {
+    transition: none;
+  }
+}

@@ -1,0 +1,15 @@
+<div class="identity" role="group" aria-label="Logged-in staff identity">
+  <span class="identity__avatar" aria-hidden="true">{{ initials() }}</span>
+
+  <span class="identity__copy">
+    <span class="identity__label">Signed in as</span>
+    <strong class="identity__name">{{ session.user().displayName }}</strong>
+  </span>
+
+  <span class="identity__divider" aria-hidden="true"></span>
+
+  <span class="identity__role">
+    <span class="identity__label">Staff role</span>
+    <strong class="identity__badge">{{ session.staffRole() }}</strong>
+  </span>
+</div>
