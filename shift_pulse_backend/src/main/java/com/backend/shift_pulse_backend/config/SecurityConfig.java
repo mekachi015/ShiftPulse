@@ -58,6 +58,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOriginPatterns(List.of(
+                "https://cap-shift-pulse.vercel.app",
                 "http://localhost:*",
                 "http://192.168.1.7:*",
                 "http://172.28.208.1:*"
