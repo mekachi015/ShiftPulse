@@ -6,6 +6,11 @@ WORKDIR /app
 COPY mvnw .
 COPY .mvn .mvn
 COPY pom.xml .
+
+# 🔑 Grant execute permission to the Maven wrapper script
+RUN chmod +x mvnw
+
+# Pre-download dependencies (cached if pom.xml hasn't changed)
 RUN ./mvnw dependency:go-offline
 
 # Copy source and build the JAR
@@ -16,9 +21,8 @@ RUN ./mvnw clean package -DskipTests
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 
-# Copy the JAR from the build stage (NOT from the local filesystem)
+# Copy the JAR from the build stage
 COPY --from=build /app/target/*.jar app.jar
 
 EXPOSE 8080
-# Use Render's PORT env var, with a fallback for local development
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
