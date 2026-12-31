@@ -5,6 +5,20 @@ import { Grievance, GrievanceDraft } from '../../models/grievance.model';
 import { GrievanceRepository } from '../../repositories/grievance.repository';
 import { SessionService } from '../session_service/session-service';
 import { ToastService } from '../toast_service/toast-service';
+import { API_URL } from '../../config/api.config';
+import { HttpClient } from '@angular/common/http';
+
+export interface IssuePayload {
+  category: string;
+  title: string;
+  description: string;
+  postAnonymous: boolean;
+}
+
+export interface IssueRecord extends IssuePayload {
+  id: number;
+  createdAt: string;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -14,6 +28,9 @@ export class GrievanceService {
   private readonly session = inject(SessionService);
   private readonly toast = inject(ToastService);
 
+  private readonly url = `${API_URL}/issue`;
+  private readonly http = inject(HttpClient);
+  
   readonly statusFilter = signal<StatusFilter>('ALL');
 
   readonly board = computed(() => {
@@ -45,9 +62,14 @@ export class GrievanceService {
     return counts;
   });
 
-  raise(draft: GrievanceDraft): void {
-    this.repo.add(Grievance.raise(draft, this.session.user(), this.repo.nextId()));
-    this.toast.show('Issue logged for triage');
+  raise(draft: GrievanceDraft) {
+    const payload: IssuePayload = {
+      category: draft.category,
+      title: draft.title.trim(),
+      description: draft.description.trim(),
+      postAnonymous: draft.isAnon,
+    };
+    return this.http.post<IssueRecord>(this.url, payload);
   }
 
   toggleEndorsement(id: number): void {
@@ -62,5 +84,17 @@ export class GrievanceService {
   respond(id: number, text: string): void {
     this.repo.update(id, (item) => item.respond(text));
     this.toast.show('Manager response posted');
+  }
+
+   getAll() {
+    return this.http.get<IssueRecord[]>(this.url);
+  }
+
+  getById(id: number) {
+    return this.http.get<IssueRecord>(`${this.url}/${id}`);
+  }
+
+  delete(id: number) {
+    return this.http.delete<{ message: string }>(`${this.url}/${id}`);
   }
 }

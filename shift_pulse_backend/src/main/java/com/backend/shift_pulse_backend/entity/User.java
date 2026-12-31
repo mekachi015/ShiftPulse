@@ -1,5 +1,6 @@
 package com.backend.shift_pulse_backend.entity;
 
+import com.backend.shift_pulse_backend.enums.StaffRole;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -33,4 +34,9 @@ public class User {
 
     @Column(nullable = false, columnDefinition = "boolean default false")
     private boolean activated;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "staff_role", nullable = false)
+    private StaffRole staffRole;
+
 }
