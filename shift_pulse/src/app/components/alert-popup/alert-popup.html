@@ -1,0 +1,21 @@
+@if (alerts.current(); as alert) {
+  <dialog #dialog class="modal" [class]="'modal--' + alert.type"
+          aria-labelledby="alert-title" aria-describedby="alert-message" (cancel)="cancel($event)">
+    <header>
+      <div>
+        <p class="eyebrow">{{ alert.type }}</p>
+        <h2 id="alert-title">{{ alert.title }}</h2>
+      </div>
+      <button type="button" class="close" aria-label="Close" (click)="alerts.close(false)">×</button>
+    </header>
+
+    <p id="alert-message" class="message">{{ alert.message }}</p>
+
+    <div class="actions">
+      @if (alert.cancelText) {
+        <button type="button" class="cancel" (click)="alerts.close(false)">{{ alert.cancelText }}</button>
+      }
+      <button type="button" class="submit" (click)="alerts.close(true)">{{ alert.confirmationText }}</button>
+    </div>
+  </dialog>
+}

@@ -1,6 +1,7 @@
 package com.backend.shift_pulse_backend.controller;
 
 import com.backend.shift_pulse_backend.entity.User;
+import com.backend.shift_pulse_backend.enums.StaffRole;
 import com.backend.shift_pulse_backend.repository.UserRepository;
 import com.backend.shift_pulse_backend.service.jwtService;
 import io.jsonwebtoken.JwtException;
@@ -19,7 +20,7 @@ import java.util.Map;
 public class AuthController {
 
     record FirstLogin(String name, String surname, String employeeNumber) {}
-    record Activate(String setupToken, String email, String password) {}
+    record Activate(String setupToken, String email, String password, StaffRole staffRole) {}
     record Login(String email, String password) {}
 
     private final UserRepository users;
@@ -39,7 +40,7 @@ public class AuthController {
                         && u.getName().equalsIgnoreCase(req.name())
                         && u.getSurname().equalsIgnoreCase(req.surname()))
                 .orElseThrow(() -> unauthorized());
-        return Map.of("setupToken", jwt.generateToken(user.getEmployeeNumber()));
+        return Map.of("setupToken", jwt.generateSetupToken(user.getEmployeeNumber()));
 
         //Implement a feature where i recieve an email upon succeful input of these elemnents
     }
@@ -57,9 +58,10 @@ public class AuthController {
                 .orElseThrow(() -> unauthorized());
 
         if (req.email() == null || !req.email().contains("@")
-                || req.password() == null || req.password().length() < 8) {
+                || req.password() == null || req.password().length() < 8
+                || req.staffRole() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Enter a valid email and a password of at least 8 characters");
+                    "Enter a valid email, password of at least 8 characters, and staff role");
         }
         String email = req.email().trim().toLowerCase();
         if (users.findByEmail(email).isPresent()) {
@@ -68,6 +70,7 @@ public class AuthController {
 
         user.setEmail(email);
         user.setPassword(encoder.encode(req.password()));
+        user.setStaffRole(req.staffRole());
         user.setActivated(true);
         users.save(user);
         return Map.of("message", "Account activated. Please log in.");
@@ -77,13 +80,16 @@ public class AuthController {
     public Map<String, String> login(@RequestBody Login req) {
         if (req.email() == null || req.password() == null) throw unauthorized();
         User user = users.findByEmail(req.email().trim().toLowerCase())
-                .filter(u -> u.isActivated() && encoder.matches(req.password(), u.getPassword()))
+                .filter(u -> u.isActivated() && u.getStaffRole() != null
+                        && encoder.matches(req.password(), u.getPassword()))
                 .orElseThrow(() -> unauthorized());
 
         var details = org.springframework.security.core.userdetails.User
                 .withUsername(user.getEmail()).password(user.getPassword()).roles("USER").build();
-        return Map.of("token", jwt.generateToken(String.valueOf(details)));
-    }
+        return Map.of("token", jwt.generateToken(details),
+                            "name", user.getName(),
+                            "surname", user.getSurname(),
+                            "staffRole", user.getStaffRole().name());    }
 
     private ResponseStatusException unauthorized() {
         return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid details");

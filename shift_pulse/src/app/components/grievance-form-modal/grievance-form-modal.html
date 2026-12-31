@@ -26,7 +26,7 @@
         <input [(ngModel)]="draft.isAnon" name="isAnon" type="checkbox" />
         <span>Post anonymously</span>
       </label>
-      <button type="submit" class="submit">Raise issue</button>
+      <button type="submit" class="submit" [disabled]="sending()">Raise issue</button>
     </form>
   </section>
 </div>

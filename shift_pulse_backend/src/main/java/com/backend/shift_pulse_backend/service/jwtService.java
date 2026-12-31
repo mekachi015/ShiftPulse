@@ -23,11 +23,20 @@ public class jwtService {
     @Value("${jwt.secret}")
     private String secretKey;
 
-    public String generateToken (String employeeNumber){
+    public String generateSetupToken(String employeeNumber) {
         return Jwts.builder()
                 .subject(employeeNumber)
                 .claim("purpose", "setup")
                 .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 10))
+                .signWith(getSigningKey(), Jwts.SIG.HS256)
+                .compact();
+    }
+
+    public String generateToken(UserDetails userDetails) {
+        return Jwts.builder()
+                .subject(userDetails.getUsername())
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 10))
                 .signWith(getSigningKey(), Jwts.SIG.HS256)
                 .compact();
     }

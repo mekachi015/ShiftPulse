@@ -1,16 +1,28 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { RoleSwitch } from './role-switch';
 import { SessionService } from '../../services/session_service/session-service';
+import { AuthService } from '../../services/authentication-service/auth-service';
+import { StaffRole } from '../../models/enums';
 
 describe('RoleSwitch', () => {
   let component: RoleSwitch;
   let fixture: ComponentFixture<RoleSwitch>;
+  const displayName = signal('Ava Operator');
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RoleSwitch],
+      providers: [{
+        provide: AuthService,
+        useValue: {
+          displayName: displayName.asReadonly(),
+          isLoggedIn: () => Boolean(displayName()),
+        },
+      }],
     }).compileComponents();
 
+    displayName.set('Ava Operator');
     fixture = TestBed.createComponent(RoleSwitch);
     component = fixture.componentInstance;
     await fixture.whenStable();
@@ -20,26 +32,27 @@ describe('RoleSwitch', () => {
     expect(component).toBeTruthy();
   });
 
-  it('shows Staff as logged in and offers the four staff roles', () => {
-    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
-
-    expect(fixture.nativeElement.textContent).toContain('Staff');
-    expect(Array.from(select.options).map((option) => option.value)).toEqual([
-      'Proactive',
-      'Reactive',
-      'CCTV SmartGuard',
-      'Shift Commander',
-    ]);
-    expect(select.value).toBe('Proactive');
+  it('shows the signed-in user and their session role', () => {
+    expect(fixture.nativeElement.textContent).toContain('Ava Operator');
+    expect(fixture.nativeElement.textContent).toContain(StaffRole.Proactive);
+    expect(TestBed.inject(SessionService).user().displayName).toBe('Ava Operator');
   });
 
-  it('updates the signed-in staff role selection', () => {
-    const session = TestBed.inject(SessionService);
-    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
-    select.value = 'Reactive';
-    select.dispatchEvent(new Event('change'));
+  it('does not show a staff role for a guest', () => {
+    displayName.set('');
+    fixture.detectChanges();
 
-    expect(session.staffRole()).toBe('Reactive');
-    expect(session.user().title).toBe('Reactive');
+    expect(fixture.nativeElement.textContent).toContain('Guest');
+    expect(fixture.nativeElement.textContent).not.toContain(StaffRole.Proactive);
+    expect(fixture.nativeElement.querySelector('.identity__badge')).toBeNull();
+  });
+
+  it('reflects staff role changes from the session', () => {
+    const session = TestBed.inject(SessionService);
+    session.setStaffRole(StaffRole.Reactive);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain(StaffRole.Reactive);
+    expect(session.user().title).toBe(StaffRole.Reactive);
   });
 });

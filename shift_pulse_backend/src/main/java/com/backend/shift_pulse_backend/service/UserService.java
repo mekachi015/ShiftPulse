@@ -1,6 +1,7 @@
 package com.backend.shift_pulse_backend.service;
 
 import com.backend.shift_pulse_backend.entity.User;
+import com.backend.shift_pulse_backend.enums.StaffRole;
 import com.backend.shift_pulse_backend.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,6 +26,10 @@ public class UserService {
             user.setEmail(null);
             user.setPassword(null);
             user.setActivated(false);
+            if (user.getStaffRole() == null) {
+                // Unactivated accounts need a placeholder until activation saves the chosen role.
+                user.setStaffRole(StaffRole.PROACTIVE);
+            }
             return userRepository.save(user);
         } catch (Exception e){
             throw new RuntimeException("Error creating use" + e.getMessage());

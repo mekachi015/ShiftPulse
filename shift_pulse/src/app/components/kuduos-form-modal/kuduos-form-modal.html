@@ -42,7 +42,7 @@
         Message
         <textarea [(ngModel)]="draft.message" name="message" required rows="4" placeholder="Describe the assist"></textarea>
       </label>
-      <button type="submit" class="submit">Give kudos</button>
+      <button type="submit" class="submit" [disabled]="sending()">Give kudos</button>
     </form>
   </section>
 </div>
