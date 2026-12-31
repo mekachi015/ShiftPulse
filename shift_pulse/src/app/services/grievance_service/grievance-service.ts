@@ -1,15 +1,15 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { StatusFilter } from '../../config/shift.config';
+import { finalize, tap } from 'rxjs';
+import { ANONYMOUS_AUTHOR, StatusFilter } from '../../config/shift.config';
 import { GrievanceCategory, GrievanceStatus } from '../../models/enums';
 import { Grievance, GrievanceDraft } from '../../models/grievance.model';
 import { GrievanceRepository } from '../../repositories/grievance.repository';
-import { SessionService } from '../session_service/session-service';
 import { ToastService } from '../toast_service/toast-service';
 import { API_URL } from '../../config/api.config';
 import { HttpClient } from '@angular/common/http';
 
 export interface IssuePayload {
-  category: string;
+  category: GrievanceCategory;
   title: string;
   description: string;
   postAnonymous: boolean;
@@ -25,13 +25,14 @@ export interface IssueRecord extends IssuePayload {
 })
 export class GrievanceService {
   private readonly repo = inject(GrievanceRepository);
-  private readonly session = inject(SessionService);
   private readonly toast = inject(ToastService);
 
   private readonly url = `${API_URL}/issue`;
   private readonly http = inject(HttpClient);
   
   readonly statusFilter = signal<StatusFilter>('ALL');
+  readonly loading = signal(false);
+  readonly loadError = signal('');
 
   readonly board = computed(() => {
     const filter = this.statusFilter();
@@ -42,9 +43,9 @@ export class GrievanceService {
     return [...filtered].sort((a, b) => b.endorsements - a.endorsements);
   });
 
-  readonly topIssue = computed(() =>
-    [...this.repo.items()].sort((a, b) => b.endorsements - a.endorsements)[0] ?? null,
-  );
+  readonly topIssue = computed(() => this.repo.items()[0] ?? null);
+
+  readonly totalCount = computed(() => this.repo.items().length);
 
   readonly activeCount = computed(() =>
     this.repo.items().filter((item) =>
@@ -69,7 +70,9 @@ export class GrievanceService {
       description: draft.description.trim(),
       postAnonymous: draft.isAnon,
     };
-    return this.http.post<IssueRecord>(this.url, payload);
+    return this.http.post<IssueRecord>(this.url, payload).pipe(
+      tap((record) => this.repo.add(this.toGrievance(record))),
+    );
   }
 
   toggleEndorsement(id: number): void {
@@ -86,8 +89,25 @@ export class GrievanceService {
     this.toast.show('Manager response posted');
   }
 
-   getAll() {
+  getAll() {
     return this.http.get<IssueRecord[]>(this.url);
+  }
+
+  load(): void {
+    if (this.loading()) return;
+    this.loading.set(true);
+    this.loadError.set('');
+    this.getAll()
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (records) => {
+          const newestFirst = [...records].sort(
+            (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+          );
+          this.repo.replace(newestFirst.map((record) => this.toGrievance(record)));
+        },
+        error: () => this.loadError.set('Could not load floor issues from the backend.'),
+      });
   }
 
   getById(id: number) {
@@ -96,5 +116,21 @@ export class GrievanceService {
 
   delete(id: number) {
     return this.http.delete<{ message: string }>(`${this.url}/${id}`);
+  }
+
+  private toGrievance(record: IssueRecord): Grievance {
+    return new Grievance({
+      id: record.id,
+      category: record.category,
+      title: record.title,
+      description: record.description,
+      isAnon: record.postAnonymous,
+      author: record.postAnonymous ? ANONYMOUS_AUTHOR : 'Staff member',
+      status: GrievanceStatus.Open,
+      endorsements: 0,
+      endorsedByMe: false,
+      postedAt: new Date(record.createdAt).toLocaleString(),
+      managerResponse: '',
+    });
   }
 }

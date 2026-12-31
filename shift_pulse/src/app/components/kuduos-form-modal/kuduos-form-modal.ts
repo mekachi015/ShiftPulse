@@ -34,11 +34,21 @@ export class KuduosFormModal {
     message: '',
   };
 
+  protected capitalizeFirst(value: string): string {
+    return value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
+  }
+
+  protected capitalizeName(value: string): string {
+    return value.replace(/(^|\s)(\S)/g, (_match, space: string, initial: string) =>
+      `${space}${initial.toUpperCase()}`,
+    );
+  }
+
   protected submit(): void {
     if (this.sending()) return;
 
-    const recipient = this.draft.recipient.trim();
-    const message = this.draft.message.trim();
+    const recipient = this.capitalizeName(this.draft.recipient.trim());
+    const message = this.capitalizeFirst(this.draft.message.trim());
     if (!recipient || !message) {
       void this.alerts.warning('Add a recipient and a message.');
       return;

@@ -17,6 +17,7 @@ describe('RoleSwitch', () => {
         provide: AuthService,
         useValue: {
           displayName: displayName.asReadonly(),
+          staffRole: () => null,
           isLoggedIn: () => Boolean(displayName()),
         },
       }],

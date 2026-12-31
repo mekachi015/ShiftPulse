@@ -8,6 +8,7 @@ const API = `${API_URL}/auth`;
 const API_ROOT = `${API_URL}/`;
 const TOKEN_KEY = 'auth_token';
 const NAME_KEY = 'auth_name';
+const ROLE_KEY = 'auth_staff_role';
 
 export type LoginStaffRole = StaffRole.Proactive | StaffRole.Reactive | StaffRole.CctvSmartGuard;
 export type ApiStaffRole = 'PROACTIVE' | 'REACTIVE' | 'CCTV_SMART_GUARD';
@@ -23,6 +24,10 @@ const API_TO_STAFF_ROLE: Record<ApiStaffRole, LoginStaffRole> = {
   REACTIVE: StaffRole.Reactive,
   CCTV_SMART_GUARD: StaffRole.CctvSmartGuard,
 };
+
+function isApiStaffRole(role: string | null): role is ApiStaffRole {
+  return role === 'PROACTIVE' || role === 'REACTIVE' || role === 'CCTV_SMART_GUARD';
+}
 
 export function toApiStaffRole(role: LoginStaffRole): ApiStaffRole {
   return STAFF_ROLE_TO_API[role];
@@ -40,8 +45,10 @@ export class AuthService {
   private readonly name = signal(
     typeof window === 'undefined' ? '' : (sessionStorage.getItem(NAME_KEY) ?? ''),
   );
+  private readonly role = signal<LoginStaffRole | null>(this.readStaffRole());
 
   readonly displayName = this.name.asReadonly();
+  readonly staffRole = this.role.asReadonly();
 
   firstLogin(details: { name: string; surname: string; employeeNumber: string }) {
     return this.http.post<{ setupToken: string }>(`${API}/first-login`, details);
@@ -59,14 +66,23 @@ export class AuthService {
     return this.http
       .post<{ token: string; name: string; surname: string; staffRole: ApiStaffRole }>(`${API}/login`, details)
       .pipe(
-        tap(({ token, name, surname }) => {
+        tap(({ token, name, surname, staffRole }) => {
           const fullName = `${name} ${surname}`;
           sessionStorage.setItem(TOKEN_KEY, token);
           sessionStorage.setItem(NAME_KEY, fullName);
+          sessionStorage.setItem(ROLE_KEY, staffRole);
           this.name.set(fullName);
+          this.role.set(fromApiStaffRole(staffRole));
         }),
       );
   }
+
+  private readStaffRole(): LoginStaffRole | null {
+    if (typeof window === 'undefined') return null;
+    const role = window.sessionStorage.getItem(ROLE_KEY);
+    return isApiStaffRole(role) ? fromApiStaffRole(role) : null;
+  }
+
   isLoggedIn(): boolean {
     if (typeof window === 'undefined') return false;
     const token = window.sessionStorage.getItem(TOKEN_KEY);
@@ -82,7 +98,9 @@ export class AuthService {
   logout(): void {
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(NAME_KEY);
+    sessionStorage.removeItem(ROLE_KEY);
     this.name.set('');
+    this.role.set(null);
   }
 }
 

@@ -21,13 +21,19 @@
   </div>
 
   <div class="feed">
-    @for (item of grievances.board(); track item.id) {
-      <sp-grievance-card [grievance]="item" [canTriage]="session.canTriage()"
-                         (endorse)="grievances.toggleEndorsement(item.id)"
-                         (statusChange)="onStatusChange(item.id, $event)"
-                         (respond)="grievances.respond(item.id, $event)" />
-    } @empty {
-      <p class="feed__empty">No issues with this status. Change the filter or raise a new one.</p>
+    @if (grievances.loading()) {
+      <p class="feed__empty">Loading floor issues…</p>
+    } @else if (grievances.loadError()) {
+      <p class="feed__empty" role="alert">{{ grievances.loadError() }}</p>
+    } @else {
+      @for (item of grievances.board(); track item.id) {
+        <sp-grievance-card [grievance]="item" [canTriage]="session.canTriage()"
+                           (endorse)="grievances.toggleEndorsement(item.id)"
+                           (statusChange)="onStatusChange(item.id, $event)"
+                           (respond)="grievances.respond(item.id, $event)" />
+      } @empty {
+        <p class="feed__empty">No issues with this status. Change the filter or raise a new one.</p>
+      }
     }
   </div>
 </div>

@@ -1,4 +1,4 @@
-import { ANONYMOUS_AUTHOR, SHIFT_OPERATOR_COUNT } from '../config/shift.config';
+import { ANONYMOUS_AUTHOR } from '../config/shift.config';
 import { Entity } from './entity';
 import { GrievanceCategory, GrievanceStatus } from './enums';
 import { User } from './user.model';
@@ -64,10 +64,6 @@ export class Grievance extends Entity {
 
   get hasManagerResponse(): boolean {
     return this.managerResponse.length > 0;
-  }
-
-  consensusPercent(totalStaff: number = SHIFT_OPERATOR_COUNT): number {
-    return Math.min(100, Math.round((this.endorsements / totalStaff) * 100));
   }
 
   toggleEndorsement(): Grievance {

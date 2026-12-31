@@ -14,10 +14,16 @@
   </div>
 
   <div class="feed">
-    @for (item of kudos.feed(); track item.id) {
-      <sp-kudos-card [kudos]="item" />
-    } @empty {
-      <p class="feed__empty">No kudos for this role yet. Give the first one.</p>
+    @if (kudos.loading()) {
+      <p class="feed__empty">Loading recognition…</p>
+    } @else if (kudos.loadError()) {
+      <p class="feed__empty" role="alert">{{ kudos.loadError() }}</p>
+    } @else {
+      @for (item of kudos.feed(); track item.id) {
+        <sp-kudos-card [kudos]="item" />
+      } @empty {
+        <p class="feed__empty">No kudos for this role yet. Give the first one.</p>
+      }
     }
   </div>
 </div>

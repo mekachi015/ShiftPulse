@@ -31,11 +31,21 @@ export class GrievanceFormModal {
     isAnon: false,
   };
 
+  protected capitalizeFirst(value: string): string {
+    return value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
+  }
+
+  protected capitalizeTitle(value: string): string {
+    return value.replace(/(^|\s)(\S)/g, (_match, space: string, initial: string) =>
+      `${space}${initial.toUpperCase()}`,
+    );
+  }
+
   protected submit(): void {
     if (this.sending()) return;
 
-    const title = this.draft.title.trim();
-    const description = this.draft.description.trim();
+    const title = this.capitalizeTitle(this.draft.title.trim());
+    const description = this.capitalizeFirst(this.draft.description.trim());
     if (!title || !description) {
       void this.alerts.warning('Add a title and a description.');
       return;

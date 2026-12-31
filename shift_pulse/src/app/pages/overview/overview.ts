@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { SHIFT_OPERATOR_COUNT, STATUS_OPTIONS } from '../../config/shift.config';
+import { STATUS_OPTIONS } from '../../config/shift.config';
 import { GrievanceService } from '../../services/grievance_service/grievance-service';
 import { KudosService } from '../../services/kudo_service/kudos-service';
 import { ModalService } from '../../services/modal_service/modal-service';
@@ -19,9 +19,13 @@ export class Overview {
   protected readonly kudos = inject(KudosService);
   protected readonly grievances = inject(GrievanceService);
   protected readonly modals = inject(ModalService);
-  protected readonly totalStaff = SHIFT_OPERATOR_COUNT;
   protected readonly statuses = STATUS_OPTIONS;
   protected readonly recent = computed(() => this.kudos.feed().slice(0, 3));
+
+  constructor() {
+    this.kudos.load();
+    this.grievances.load();
+  }
 
   protected get greeting(): string {
     const hour = new Date().getHours();

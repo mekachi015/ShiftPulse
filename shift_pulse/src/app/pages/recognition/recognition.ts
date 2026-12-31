@@ -19,4 +19,8 @@ export class Recognition {
     { value: 'ALL', label: 'Everyone' },
     ...Object.values(DeskRole).map((role) => ({ value: role as RoleFilter, label: `${role}s` })),
   ];
+
+  constructor() {
+    this.kudos.load();
+  }
 }

@@ -2,16 +2,19 @@ import { signal } from '@angular/core';
 import { Entity } from '../models/entity';
 
 /**
- * Generic in-memory store exposed as a read-only signal.
- * Concrete repositories only supply seed data; replace internals with HttpClient later.
+ * Generic in-memory view of data loaded from the API.
  */
 export abstract class Repository<T extends Entity> {
   private readonly store;
   readonly items;
 
-  protected constructor(seed: readonly T[]) {
-    this.store = signal<readonly T[]>(seed);
+  protected constructor() {
+    this.store = signal<readonly T[]>([]);
     this.items = this.store.asReadonly();
+  }
+
+  replace(items: readonly T[]): void {
+    this.store.set(items);
   }
 
   nextId(): number {
