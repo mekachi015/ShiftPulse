@@ -16,11 +16,11 @@
       </label>
       <label>
         Title
-        <input [(ngModel)]="draft.title" name="title" required placeholder="Brief summary" />
+        <input [ngModel]="draft.title" (ngModelChange)="draft.title = capitalizeTitle($event)" name="title" required placeholder="Brief summary" />
       </label>
       <label>
         Description
-        <textarea [(ngModel)]="draft.description" name="description" required rows="5" placeholder="What is happening?"></textarea>
+        <textarea [ngModel]="draft.description" (ngModelChange)="draft.description = capitalizeFirst($event)" name="description" required rows="5" placeholder="What is happening?"></textarea>
       </label>
       <label class="check">
         <input [(ngModel)]="draft.isAnon" name="isAnon" type="checkbox" />

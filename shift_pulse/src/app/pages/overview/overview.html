@@ -17,22 +17,16 @@
 
   @if (grievances.topIssue(); as top) {
     <a routerLink="/floor-voice" class="featured">
-      <p class="featured__eyebrow">The floor’s most endorsed issue</p>
+      <p class="featured__eyebrow">Latest floor issue</p>
       <h2 class="featured__title">{{ top.title }}</h2>
-      <div class="featured__progress">
-        <div class="progress"><div class="progress__bar" [style.width.%]="top.consensusPercent()"></div></div>
-        <span class="featured__count">{{ top.endorsements }} of {{ totalStaff }} agree</span>
-      </div>
-      @if (top.hasManagerResponse) {
-        <p class="featured__response">{{ top.managerResponse }}</p>
-      }
+      <p class="featured__count">{{ top.postedAt }}</p>
     </a>
   }
 
   <dl class="metrics">
-    <div class="metric"><dt>Shout-outs, last 24h</dt><dd class="metric__yellow">{{ kudos.shiftTotal() }}</dd></div>
+    <div class="metric"><dt>Total shout-outs</dt><dd class="metric__yellow">{{ kudos.totalCount() }}</dd></div>
     <div class="metric"><dt>Open floor issues</dt><dd>{{ grievances.activeCount() }}</dd></div>
-    <div class="metric"><dt>Operators on shift</dt><dd>{{ totalStaff }}</dd></div>
+    <div class="metric"><dt>Total floor issues</dt><dd>{{ grievances.totalCount() }}</dd></div>
   </dl>
 
   <div class="overview-grid">
@@ -42,13 +36,19 @@
         <a routerLink="/recognition">See all</a>
       </div>
       <ul class="recognition-list">
-        @for (k of recent(); track k.id) {
-          <li>
-            <p><strong>{{ k.recipient }}</strong> <span>assisted {{ k.sender }}</span></p>
-            <p class="meta">{{ k.category }} · {{ k.postedAt }}</p>
-          </li>
-        } @empty {
-          <li class="empty">No kudos yet. Give the first one.</li>
+        @if (kudos.loading()) {
+          <li class="empty">Loading recognition…</li>
+        } @else if (kudos.loadError()) {
+          <li class="empty" role="alert">{{ kudos.loadError() }}</li>
+        } @else {
+          @for (k of recent(); track k.id) {
+            <li>
+              <p><strong>{{ k.recipient }}</strong> received recognition</p>
+              <p class="meta">{{ k.category }} · {{ k.postedAt }}</p>
+            </li>
+          } @empty {
+            <li class="empty">No kudos yet. Give the first one.</li>
+          }
         }
       </ul>
     </section>
@@ -59,11 +59,15 @@
         <a routerLink="/floor-voice">Open board</a>
       </div>
       <ul class="queue-list">
-        @for (s of statuses; track s.value) {
-          <li>
-            <span>{{ s.label }}</span>
-            <strong>{{ grievances.countByStatus()[s.value] ?? 0 }}</strong>
-          </li>
+        @if (grievances.loadError()) {
+          <li role="alert">{{ grievances.loadError() }}</li>
+        } @else {
+          @for (s of statuses; track s.value) {
+            <li>
+              <span>{{ s.label }}</span>
+              <strong>{{ grievances.countByStatus()[s.value] ?? 0 }}</strong>
+            </li>
+          }
         }
       </ul>
     </section>

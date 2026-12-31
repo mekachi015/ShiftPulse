@@ -10,7 +10,7 @@
     <form (ngSubmit)="submit()">
       <label>
         Recipient
-        <input [(ngModel)]="draft.recipient" name="recipient" required placeholder="Name or badge" />
+        <input [ngModel]="draft.recipient" (ngModelChange)="draft.recipient = capitalizeName($event)" name="recipient" required placeholder="Name or badge" />
       </label>
       <label>
         Recipient role
@@ -40,7 +40,7 @@
       </fieldset>
       <label>
         Message
-        <textarea [(ngModel)]="draft.message" name="message" required rows="4" placeholder="Describe the assist"></textarea>
+        <textarea [ngModel]="draft.message" (ngModelChange)="draft.message = capitalizeFirst($event)" name="message" required rows="4" placeholder="Describe the assist"></textarea>
       </label>
       <button type="submit" class="submit" [disabled]="sending()">Give kudos</button>
     </form>

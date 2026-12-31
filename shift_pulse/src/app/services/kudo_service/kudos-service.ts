@@ -1,17 +1,15 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { finalize, tap } from 'rxjs';
 import { KudosRepository } from '../../repositories/kudos.repository';
-import { SessionService } from '../session_service/session-service';
-import { ToastService } from '../toast_service/toast-service';
 import { KudosDraft, Kudos } from '../../models/kudos.model';
-import { DeskRole } from '../../models/enums';
-import { BASELINE_KUDOS_COUNT } from '../../config/shift.config';
-import {API_URL} from '../../config/api.config';
+import { AssistCategory, DeskRole } from '../../models/enums';
+import { API_URL } from '../../config/api.config';
 import { HttpClient } from '@angular/common/http';
 
 export interface KudosPayload {
   recipient: string;
-  reciepientRole: string;
-  assistanceCategory: string;
+  reciepientRole: DeskRole;
+  assistanceCategory: AssistCategory;
   rating: number;
   message: string;
 }
@@ -29,10 +27,10 @@ export type RoleFilter = DeskRole | 'ALL';
 })
 export class KudosService {
   private readonly repo = inject(KudosRepository);
-  private readonly session = inject(SessionService);
-  private readonly toast = inject(ToastService);
 
   readonly roleFilter = signal<RoleFilter>('ALL');
+  readonly loading = signal(false);
+  readonly loadError = signal('');
 
   readonly feed = computed(() => {
     const filter = this.roleFilter();
@@ -40,31 +38,44 @@ export class KudosService {
     return filter === 'ALL' ? all : all.filter((k) => k.involves(filter));
   });
 
-  readonly shiftTotal = computed(() => this.repo.items().length + BASELINE_KUDOS_COUNT);
+  readonly totalCount = computed(() => this.repo.items().length);
 
   private readonly http = inject(HttpClient);
   private readonly url = `${API_URL}/kudos`;
 
-  give(draft: KudosDraft): void {
-    this.repo.add(Kudos.give(draft, this.session.user(), this.repo.nextId()));
-    this.toast.show(`Kudos logged for ${draft.recipient}!`);
-  }
-
-  //create a instance of kudos in the data based
-  submit(draft: KudosDraft){
+  submit(draft: KudosDraft) {
     const payload: KudosPayload = {
       recipient: draft.recipient.trim(),
       reciepientRole: draft.recipientRole,
       assistanceCategory: draft.category,
       rating: draft.rating,
-      message: draft.message.trim()
+      message: draft.message.trim(),
     };
 
-    return this.http.post<KudosRecord>(this.url, payload);
+    return this.http.post<KudosRecord>(this.url, payload).pipe(
+      tap((record) => this.repo.add(this.toKudos(record))),
+    );
   }
 
-   getAll() {
+  getAll() {
     return this.http.get<KudosRecord[]>(this.url);
+  }
+
+  load(): void {
+    if (this.loading()) return;
+    this.loading.set(true);
+    this.loadError.set('');
+    this.getAll()
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (records) => {
+          const newestFirst = [...records].sort(
+            (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+          );
+          this.repo.replace(newestFirst.map((record) => this.toKudos(record)));
+        },
+        error: () => this.loadError.set('Could not load recognition from the backend.'),
+      });
   }
 
   getById(id: number) {
@@ -75,4 +86,15 @@ export class KudosService {
     return this.http.delete<{ message: string }>(`${this.url}/${id}`);
   }
 
+  private toKudos(record: KudosRecord): Kudos {
+    return new Kudos({
+      id: record.id,
+      recipient: record.recipient,
+      recipientRole: record.reciepientRole,
+      category: record.assistanceCategory,
+      rating: record.rating,
+      message: record.message,
+      postedAt: new Date(record.createdAt).toLocaleString(),
+    });
+  }
 }

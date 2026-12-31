@@ -18,7 +18,7 @@ export class SessionService {
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
 
-  private readonly _staffRole = signal<StaffRole>(StaffRole.Proactive);
+  private readonly _staffRole = signal<StaffRole>(this.auth.staffRole() ?? StaffRole.Proactive);
   readonly staffRole = this._staffRole.asReadonly();
 
   private readonly operator = computed<User>(() => {

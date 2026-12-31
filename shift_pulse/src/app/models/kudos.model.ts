@@ -13,14 +13,14 @@ export interface KudosDraft {
 
 export interface KudosProps extends KudosDraft {
   id: number;
-  sender: string;
-  senderRole: DeskRole;
+  sender?: string;
+  senderRole?: DeskRole;
   postedAt: string;
 }
 
 export class Kudos extends Entity {
-  readonly sender: string;
-  readonly senderRole: DeskRole;
+  readonly sender?: string;
+  readonly senderRole?: DeskRole;
   readonly recipient: string;
   readonly recipientRole: DeskRole;
   readonly category: AssistCategory;
@@ -50,6 +50,6 @@ export class Kudos extends Entity {
   }
 
   involves(role: DeskRole): boolean {
-    return this.recipientRole === role || this.senderRole === role;
+    return this.recipientRole === role;
   }
 }

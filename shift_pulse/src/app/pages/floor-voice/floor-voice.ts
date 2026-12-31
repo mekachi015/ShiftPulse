@@ -23,6 +23,10 @@ export class FloorVoice {
     ...STATUS_OPTIONS,
   ];
 
+  constructor() {
+    this.grievances.load();
+  }
+
   protected onStatusChange(id: number, status: GrievanceStatus): void {
     this.grievances.changeStatus(id, status);
   }
