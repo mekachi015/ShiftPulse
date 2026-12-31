@@ -37,6 +37,7 @@ export class Authentication {
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly notice = signal('');
+  protected readonly passwordVisible = signal(false);
   protected titles: Record<Step, string> = {
     login: 'Login in',
     first: 'First-time login',

@@ -26,12 +26,23 @@
           </label>
           <label>
             Password
-            <input
-              type="password"
-              name="password"
-              autocomplete="current-password"
-              [(ngModel)]="credentials.password"
-            />
+            <span class="password-field">
+              <input
+                id="login-password"
+                [type]="passwordVisible() ? 'text' : 'password'"
+                name="password"
+                autocomplete="current-password"
+                [(ngModel)]="credentials.password"
+              />
+              <button
+                type="button"
+                class="password-toggle"
+                [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+                [attr.aria-pressed]="passwordVisible()"
+                aria-controls="login-password"
+                (click)="passwordVisible.update((visible) => !visible)"
+              >{{ passwordVisible() ? 'Hide' : 'Show' }}</button>
+            </span>
           </label>
           @if (error()) {
             <p class="error" role="alert">{{ error() }}</p>
