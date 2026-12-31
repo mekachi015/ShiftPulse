@@ -2,8 +2,10 @@ import { HttpClient, HttpInterceptorFn } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { tap } from 'rxjs';
 import { StaffRole } from '../../models/enums';
+import { API_URL } from '../../config/api.config';
 
-const API = 'http://localhost:8080/api/auth';
+const API = `${API_URL}/auth`;
+const API_ROOT = `${API_URL}/`;
 const TOKEN_KEY = 'auth_token';
 const NAME_KEY = 'auth_name';
 
@@ -85,8 +87,8 @@ export class AuthService {
 }
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const token = sessionStorage.getItem(TOKEN_KEY);
-  if (!token || !req.url.startsWith('http://localhost:8080/api/') || req.url.startsWith(API)) {
+  const token = typeof window === 'undefined' ? null : window.sessionStorage.getItem(TOKEN_KEY);
+  if (!token || !req.url.startsWith(API_ROOT) || req.url.startsWith(`${API}/`)) {
     return next(req);
   }
   return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }));
