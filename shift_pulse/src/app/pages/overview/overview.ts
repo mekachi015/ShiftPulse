@@ -5,6 +5,7 @@ import { KudosService } from '../../services/kudo_service/kudos-service';
 import { ModalService } from '../../services/modal_service/modal-service';
 import { SessionService } from '../../services/session_service/session-service';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../services/authentication-service/auth-service';
 
 @Component({
   selector: 'app-overview',
@@ -14,6 +15,7 @@ import { RouterLink } from '@angular/router';
 })
 export class Overview {
   protected readonly session = inject(SessionService);
+  protected readonly auth = inject(AuthService);
   protected readonly kudos = inject(KudosService);
   protected readonly grievances = inject(GrievanceService);
   protected readonly modals = inject(ModalService);

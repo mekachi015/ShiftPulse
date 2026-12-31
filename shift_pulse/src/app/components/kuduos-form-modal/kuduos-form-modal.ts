@@ -1,10 +1,13 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AssistCategory, DeskRole } from '../../models/enums';
 import { KudosDraft } from '../../models/kudos.model';
 import { KudosService } from '../../services/kudo_service/kudos-service';
 import { ModalService } from '../../services/modal_service/modal-service';
 import { AlertService } from '../../services/alert-service/alert-service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Router } from '@angular/router';
+import {AuthService} from "../../services/authentication-service/auth-service";
 
 @Component({
   selector: 'app-kuduos-form-modal',
@@ -14,12 +17,14 @@ import { AlertService } from '../../services/alert-service/alert-service';
 })
 export class KuduosFormModal {
   protected readonly modals = inject(ModalService);
-  protected readonly kudos = inject(KudosService);
-  protected readonly alerts = inject(AlertService);
+  private readonly api = inject(KudosService);
+  private readonly alerts = inject(AlertService);
   protected readonly roles = Object.values(DeskRole);
   protected readonly categories = Object.values(AssistCategory);
   protected readonly ratings = [1, 2, 3, 4, 5];
-  
+  protected readonly sending = signal(false);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   protected draft: KudosDraft = {
     recipient: '',
@@ -29,18 +34,41 @@ export class KuduosFormModal {
     message: '',
   };
 
- protected submit(): void {
-  const recipient = this.draft.recipient.trim();
-  const message = this.draft.message.trim();
-  if (!recipient || !message) {
-    this.alerts.warning('Add a recipient and a message.');
-    return;
+  protected submit(): void {
+    if (this.sending()) return;
+
+    const recipient = this.draft.recipient.trim();
+    const message = this.draft.message.trim();
+    if (!recipient || !message) {
+      void this.alerts.warning('Add a recipient and a message.');
+      return;
+    }
+
+    this.sending.set(true);
+    this.api.submit({ ...this.draft, recipient, message }).subscribe({
+      next: () => {
+        this.sending.set(false);
+        this.modals.close();
+        void this.alerts.success('Your kudos was sent.');
+      },
+      error: (error: HttpErrorResponse) => {
+        this.sending.set(false);
+        if (error.status === 401) {
+          void this.askToLogin();
+          return;
+        }
+        void this.alerts.error('Your kudos wasn’t sent. Try again.');
+      },
+    });
   }
-  this.kudos.give({ ...this.draft, recipient, message });
-  this.modals.close();
-  this.alerts.success('Your kudos was sent.');
-}
   protected setRating(rating: number): void {
     this.draft = { ...this.draft, rating };
   }
+
+  private async askToLogin(): Promise<void> {
+  this.auth.logout();
+  this.modals.close();
+  const ok = await this.alerts.info('Log in to create a kudos.', 'Log in required');
+  if (ok) await this.router.navigateByUrl('/auth');
+}
 }

@@ -100,6 +100,15 @@
               [(ngModel)]="account.confirm"
             />
           </label>
+          <label>
+            Staff role
+            <select [(ngModel)]="selectedStaffRole" name="staffRole" required>
+              <option value="" disabled>Select your role</option>
+              @for (role of staffRoles; track role) {
+                <option [value]="role">{{ role }}</option>
+              }
+            </select>
+          </label>
           @if (error()) {
             <p class="error" role="alert">{{ error() }}</p>
           }

@@ -2,7 +2,12 @@
   <header class="page__header">
     <div>
       <h1 class="page__title">Shift overview</h1>
-      <p class="page__subtitle">{{ greeting }}, {{ session.user().displayName }}, ({{ session.user().title }})</p>
+      <p class="page__subtitle">
+        {{ greeting }}, {{ auth.isLoggedIn() ? session.user().displayName : 'Guest' }}
+        @if (auth.isLoggedIn()) {
+          ({{ session.user().title }})
+        }
+      </p>
     </div>
     <div class="page__actions">
       <button type="button" (click)="modals.open('kudos')" class="btn btn--yellow">Give kudos</button>
